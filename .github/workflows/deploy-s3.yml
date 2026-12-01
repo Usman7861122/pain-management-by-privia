@@ -52,7 +52,19 @@ jobs:
             --cache-control "public,max-age=0,must-revalidate"
 
       # Also publish the same build to the Lightsail server that serves the live site.
-      # AWS gives this job a short-lived SSH login (a few minutes), so no key is stored in GitHub.
+      # SSH is normally closed. For the deploy, port 22 is opened to this runner's IP only,
+      # AWS gives a short-lived login (a few minutes), and port 22 is put back afterwards.
+      - name: Open SSH for this runner only
+        env:
+          LS_INSTANCE: pms-web-01
+          LS_REGION: us-east-1
+        run: |
+          RUNNER_IP=$(curl -fsS https://checkip.amazonaws.com | tr -d '[:space:]')
+          echo "Runner IP: $RUNNER_IP"
+          aws lightsail open-instance-public-ports --region "$LS_REGION" --instance-name "$LS_INSTANCE" \
+            --port-info "fromPort=22,toPort=22,protocol=tcp,cidrs=${RUNNER_IP}/32"
+          sleep 10
+
       - name: Deploy to Lightsail server
         env:
           LS_INSTANCE: pms-web-01
@@ -68,10 +80,20 @@ jobs:
           LS_USER=$(jq -r .accessDetails.username access.json)
           chmod 600 ~/.ssh/ls_key
           rm access.json
-          ssh-keyscan -H "$LS_HOST" >> ~/.ssh/known_hosts
+          ssh-keyscan -T 15 -H "$LS_HOST" >> ~/.ssh/known_hosts
           # sudo rsync lets the deploy user write into the web folder.
           rsync -az --delete --rsync-path="sudo rsync" \
-            -e "ssh -i ~/.ssh/ls_key -o CertificateFile=~/.ssh/ls_key-cert.pub -o StrictHostKeyChecking=yes" \
+            -e "ssh -i ~/.ssh/ls_key -o CertificateFile=$HOME/.ssh/ls_key-cert.pub -o StrictHostKeyChecking=yes -o ConnectTimeout=20" \
             dist/ "$LS_USER@$LS_HOST:$LS_PATH/"
           rm -f ~/.ssh/ls_key ~/.ssh/ls_key-cert.pub
           echo "Deployed to Lightsail."
+
+      # Always put the firewall back: SSH only for the Lightsail browser terminal.
+      - name: Close SSH again
+        if: always()
+        env:
+          LS_INSTANCE: pms-web-01
+          LS_REGION: us-east-1
+        run: |
+          aws lightsail open-instance-public-ports --region "$LS_REGION" --instance-name "$LS_INSTANCE" \
+            --port-info "fromPort=22,toPort=22,protocol=tcp,cidrListAliases=lightsail-connect"
