@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
+const set = (img: string, ext: string) => [480, 800, 1200].map((w) => `${img.replace('.jpg', `-${w}.${ext}`)} ${w}w`).join(', ');
+const sizes = '(min-width: 1024px) 68vw, 100vw';
 interface Slide { image: string; sport: string; eyebrow: string; title: string; text: string; pos?: string }
 interface Loc { name: string; street: string; city: string; state: string; zip: string; mapsHref: string }
 interface Props {
@@ -57,12 +59,16 @@ export default function AthleteHero({ slides, primary, phone, locations, interva
           return (
             <motion.div key={s.image} className="absolute inset-0" initial={false}
               animate={{ opacity: active ? 1 : 0 }} transition={{ duration: reduce ? 0 : 1.2, ease: 'easeInOut' }}>
-              <motion.img src={s.image} alt="" width={2200} height={1467}
-                loading={i === 0 ? 'eager' : 'lazy'} {...(i === 0 ? { fetchPriority: 'high' as const } : {})}
-                className="absolute inset-y-0 right-0 h-full w-full object-cover lg:w-[68%]"
-                style={{ objectPosition: s.pos ?? '50% 25%' }}
-                initial={false} animate={{ scale: active && !reduce ? 1.06 : 1 }}
-                transition={{ duration: active ? interval / 1000 + 1.2 : 0, ease: 'linear' }} />
+              <picture>
+                <source type="image/avif" srcSet={set(s.image, 'avif')} sizes={sizes} />
+                <source type="image/webp" srcSet={set(s.image, 'webp')} sizes={sizes} />
+                <motion.img src={s.image.replace('.jpg', '-1200.jpg')} srcSet={set(s.image, 'jpg')} sizes={sizes} alt="" width={1200} height={800}
+                  loading={i === 0 ? 'eager' : 'lazy'} decoding={i === 0 ? 'sync' : 'async'} {...(i === 0 ? { fetchPriority: 'high' as const } : {})}
+                  className="absolute inset-y-0 right-0 h-full w-full object-cover lg:w-[68%]"
+                  style={{ objectPosition: s.pos ?? '50% 25%' }}
+                  initial={false} animate={{ scale: active && !reduce ? 1.06 : 1 }}
+                  transition={{ duration: active ? interval / 1000 + 1.2 : 0, ease: 'linear' }} />
+              </picture>
             </motion.div>
           );
         })}
