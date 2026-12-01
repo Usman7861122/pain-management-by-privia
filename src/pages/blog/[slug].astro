@@ -3,13 +3,33 @@ import { getCollection, render } from 'astro:content';
 import PageLayout from '@/layouts/PageLayout.astro';
 
 export async function getStaticPaths() {
-  const items = await getCollection('blog');
+  const items = await getCollection('blog', (p) => !p.data.draft);
   return items.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 const { entry } = Astro.props;
 const { Content } = await render(entry);
+const d = entry.data;
+const origin = 'https://www.painmanagespecialists.com';
+const url = `${origin}/blog/${entry.id}/`;
+const date = d.date.toISOString().slice(0, 10);
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: d.title,
+  description: d.description,
+  datePublished: date,
+  dateModified: date,
+  ...(d.image ? { image: origin + d.image } : {}),
+  mainEntityOfPage: url,
+  author: { '@type': 'Organization', name: 'Pain Management Specialists', url: origin + '/' },
+  publisher: { '@type': 'Organization', name: 'Pain Management Specialists', url: origin + '/' },
+};
 ---
 
-<PageLayout title={entry.data.title} eyebrow="Blog" description={entry.data.description}>
-  <div class="max-w-3xl space-y-4"><Content /></div>
+<PageLayout title={d.title} eyebrow="Blog" description={d.description} ogImage={d.image} ld={[ld]}>
+  <article class="max-w-3xl">
+    <p class="text-sm text-charcoal-600"><time datetime={date}>{d.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}</time> · Pain Management Specialists</p>
+    {d.image && <img src={d.image} alt="" width="1000" height="667" class="mt-6 w-full rounded-md" loading="eager" />}
+    <div class="mt-8 space-y-4 [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mt-1 [&_a]:text-gold-700 [&_a]:underline"><Content /></div>
+  </article>
 </PageLayout>

@@ -7,9 +7,12 @@ const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) =>
 <PageLayout title="Blog" eyebrow="Pain care articles" description="Plain answers about nerve blocks, sciatica and chronic pain procedures from the doctors at Pain Management Specialists in Rockville and Frederick, MD.">
   <ul class="max-w-3xl divide-y divide-charcoal-900/10">
     {posts.map((p) => (
-      <li class="py-6"><a href={`/blog/${p.id}`} class="group block">
+      <li class="py-6"><a href={`/blog/${p.id}`} class="group flex flex-col gap-4 sm:flex-row">
+        {p.data.image && <img src={p.data.image} alt="" width="1000" height="667" loading="lazy" class="aspect-[3/2] w-full rounded-md object-cover sm:w-48" />}
+        <div>
         <h2 class="font-display text-xl font-semibold group-hover:text-gold-700">{p.data.title}</h2>
         <p class="mt-1 text-charcoal-600">{p.data.description}</p>
+        </div>
       </a></li>
     ))}
   </ul>
