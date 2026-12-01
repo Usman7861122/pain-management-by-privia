@@ -26,10 +26,11 @@ const groups = [
     { q: 'I have a question about a bill.', a: 'Please call your office and our team will help. Phone numbers are below.' },
   ] },
 ];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: groups.flatMap((g) => g.items).map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })) };
 ---
 
 <!-- VERIFY with practice: all answers are general. Replace or add practice-specific answers from the old FAQ when available. -->
-<PageLayout title="Frequently asked questions." crumb="FAQ" highlight={['questions']} eyebrow="Patient resources" lead="Quick, plain answers about visits, care and billing. Still have a question? Just call us." image="/images/tunnel/consult-senior.jpg" imageAlt="A doctor answering a patient's questions" description="Answers to common questions about first visits, procedures, recovery, virtual visits and billing at Pain Management Specialists.">
+<PageLayout ld={faqLd} title="Frequently asked questions." crumb="FAQ" highlight={['questions']} eyebrow="Patient resources" lead="Quick, plain answers about visits, care and billing. Still have a question? Just call us." image="/images/tunnel/consult-senior.jpg" imageAlt="A doctor answering a patient's questions" description="Answers to common questions about first visits, procedures, recovery, virtual visits and billing at Pain Management Specialists.">
   <section class="section">
     <div class="container-x grid items-start gap-14 lg:grid-cols-12 lg:gap-16">
       <div class="lg:col-span-8">

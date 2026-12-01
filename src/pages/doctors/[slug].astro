@@ -21,9 +21,11 @@ const groups = [
   { t: 'Awards and recognition', list: d.awards },
   { t: 'Languages', list: d.languages },
 ].filter((g) => g.list.length);
+const base = Astro.site!.href;
+const personLd = { '@context': 'https://schema.org', '@type': d.name.includes('NP') ? 'Person' : 'Physician', name: d.name, jobTitle: d.title, description: d.intro, url: `${base}doctors/${entry.id}/`, image: new URL(d.photo ?? `/images/providers/${entry.id}.jpg`, base).href, medicalSpecialty: d.specialties.includes('Pain Medicine') ? 'PainMedicine' : undefined, knowsAbout: d.expertise, worksFor: { '@type': 'MedicalOrganization', name: 'Pain Management Specialists', url: base } };
 ---
 
-<PageLayout title={d.name} eyebrow={d.title} description={d.intro}>
+<PageLayout ld={personLd} ogImage={d.photo ?? `/images/providers/${entry.id}.jpg`} title={d.name} eyebrow={d.title} description={d.intro}>
   <AboutSubnav />
   <section class="section">
     <div class="container-x grid gap-12 lg:grid-cols-12 lg:gap-16">

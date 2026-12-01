@@ -29,6 +29,9 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(address)}&out
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'MedicalClinic',
+  '@id': `${Astro.site!.href}locations/${loc.slug}/#clinic`,
+  url: `${Astro.site!.href}locations/${loc.slug}/`,
+  image: `${Astro.site!.href}images/og-default.jpg`,
   name: `${site.name} (${loc.city})`,
   medicalSpecialty: 'PainMedicine',
   telephone: loc.phone.tel,
@@ -37,7 +40,7 @@ const ld = {
 };
 ---
 
-<PageLayout title={`Pain Management in ${loc.city}, MD.`} crumb={loc.city} highlight={[loc.city]} eyebrow="Our location" lead={d.lead} image={d.heroImage} imageAlt={d.heroAlt} description={d.description} nearby={d.nearby}>
+<PageLayout title={`Pain Management in ${loc.city}, MD.`} seoTitle={`${loc.city}, MD Pain Management Office`} crumb={loc.city} highlight={[loc.city]} eyebrow="Our location" lead={d.lead} image={d.heroImage} imageAlt={d.heroAlt} description={d.description} nearby={d.nearby}>
   <script type="application/ld+json" set:html={JSON.stringify(ld)}></script>
 
   <!-- Details -->

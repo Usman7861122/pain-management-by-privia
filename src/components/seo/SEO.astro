@@ -1,12 +1,38 @@
 ---
 import { site } from '@/data/site';
-interface Props { title: string; description?: string }
-const { title, description = site.description } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+interface Props { title: string; seoTitle?: string; description?: string; image?: string; noindex?: boolean; type?: 'website' | 'article' }
+const { title, seoTitle, description: rawDesc = site.description, image, noindex = false, type = 'website' } = Astro.props;
+
+// Page headings end with a period for design. Search results should not.
+const clean = (seoTitle ?? title).replace(/[.\s]+$/, '');
+const suffix = site.name;
+const full = clean.includes(suffix) ? clean : (clean.length + suffix.length + 3 <= 62 ? `${clean} | ${suffix}` : clean);
+
+// Keep descriptions in the 70-160 character range.
+const tail = ' Pain Management Specialists in Rockville and Frederick, MD.';
+let description = rawDesc.trim();
+if (description.length < 70) description = `${description}${tail}`.slice(0, 160);
+
+// Two URLs show the same Interventional Pain Management page. Point both at one address.
+const canonicalOverrides: Record<string, string> = { '/services/interventional-pain-management/': '/interventional-pain-management/' };
+let path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+path = canonicalOverrides[path] ?? path;
+const canonical = new URL(path, Astro.site).href;
+const img = new URL(image ?? '/images/og-default.jpg', Astro.site).href;
 ---
 
-<title>{title} | {site.name}</title>
+<title>{full}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
-<meta property="og:title" content={title} />
+{noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+<meta property="og:site_name" content={site.name} />
+<meta property="og:type" content={type} />
+<meta property="og:locale" content="en_US" />
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={full} />
 <meta property="og:description" content={description} />
+<meta property="og:image" content={img} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={full} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={img} />

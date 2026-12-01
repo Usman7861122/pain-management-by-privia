@@ -8,14 +8,20 @@ import AlertBanner from '@/components/layout/AlertBanner.astro';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import CookieConsent from '@/components/ui/CookieConsent.astro';
+import OrgSchema from '@/components/seo/OrgSchema.astro';
 
 interface Props {
   title: string;
+  seoTitle?: string;
   description?: string;
+  image?: string;
+  noindex?: boolean;
+  ld?: Record<string, unknown> | Record<string, unknown>[];
   /** true = header floats over a full-bleed hero (home page) */
   overlay?: boolean;
 }
-const { title, description, overlay = false } = Astro.props;
+const { title, seoTitle, description, image, noindex = false, ld, overlay = false } = Astro.props;
+const isHome = Astro.url.pathname === '/';
 ---
 
 <!doctype html>
@@ -24,8 +30,11 @@ const { title, description, overlay = false } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#26282c" />
+    <meta name="google-site-verification" content="rXBk4Hw_qza2xjf8ELnTp4nSHM6qnzavAZS1nFeU5A4" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <SEO title={title} description={description} />
+    <SEO title={title} seoTitle={seoTitle} description={description} image={image} noindex={noindex} />
+    {isHome && <OrgSchema />}
+    {ld && (Array.isArray(ld) ? ld : [ld]).map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>

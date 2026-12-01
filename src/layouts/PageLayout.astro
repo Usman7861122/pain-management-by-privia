@@ -2,13 +2,13 @@
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 
-interface Props { title: string; description?: string; eyebrow?: string; lead?: string; image?: string; imageAlt?: string; highlight?: string[]; nearby?: string; crumb?: string; crumbs?: { label: string; href?: string }[] }
-const { title, description, eyebrow, lead, image, imageAlt = '', highlight = [], nearby, crumb, crumbs } = Astro.props;
+interface Props { title: string; seoTitle?: string; noindex?: boolean; ogImage?: string; ld?: Record<string, unknown> | Record<string, unknown>[]; description?: string; eyebrow?: string; lead?: string; image?: string; imageAlt?: string; highlight?: string[]; nearby?: string; crumb?: string; crumbs?: { label: string; href?: string }[] }
+const { title, seoTitle, noindex, ogImage, ld, description, eyebrow, lead, image, imageAlt = '', highlight = [], nearby, crumb, crumbs } = Astro.props;
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const titleHtml = highlight.reduce((h, w) => h.replaceAll(esc(w), `<span class="text-gold-300">${esc(w)}</span>`), esc(title));
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} seoTitle={seoTitle} noindex={noindex} ld={ld} image={ogImage ?? image} description={description}>
   {image ? (
     <section class="on-dark relative overflow-hidden bg-charcoal-950 pb-16 pt-14 lg:pb-24 lg:pt-20">
       <div class="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_80%_80%_at_70%_40%,#000_40%,transparent_100%)]" aria-hidden="true"></div>

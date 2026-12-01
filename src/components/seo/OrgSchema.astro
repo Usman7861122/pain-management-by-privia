@@ -1,0 +1,39 @@
+---
+// Site-wide structured data on the home page: the practice, both offices, and the website.
+import { site } from '@/data/site';
+const base = Astro.site!.href.replace(/\/$/, '');
+const office = (l: (typeof site.locations)[number]) => ({
+  '@type': 'MedicalClinic',
+  '@id': `${base}/locations/${l.slug}/#clinic`,
+  name: `${site.name} (${l.city})`,
+  url: `${base}/locations/${l.slug}/`,
+  telephone: l.phone.tel,
+  medicalSpecialty: 'PainMedicine',
+  image: `${base}/images/og-default.jpg`,
+  address: { '@type': 'PostalAddress', streetAddress: l.street, addressLocality: l.city, addressRegion: l.state, postalCode: l.zip, addressCountry: 'US' },
+  parentOrganization: { '@id': `${base}/#org` },
+});
+const data = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': ['MedicalOrganization', 'Organization'],
+      '@id': `${base}/#org`,
+      name: site.name,
+      url: `${base}/`,
+      logo: `${base}/images/Logo.png`,
+      image: `${base}/images/og-default.jpg`,
+      description: site.description,
+      telephone: site.phone.tel,
+      medicalSpecialty: 'PainMedicine',
+      areaServed: ['Rockville, MD', 'Frederick, MD', 'Montgomery County, MD', 'Frederick County, MD', 'Washington, DC metro area'],
+      parentOrganization: { '@type': 'Organization', name: 'Privia Medical Group' },
+      location: site.locations.map((l) => ({ '@id': `${base}/locations/${l.slug}/#clinic` })),
+    },
+    ...site.locations.map(office),
+    { '@type': 'WebSite', '@id': `${base}/#website`, url: `${base}/`, name: site.name, publisher: { '@id': `${base}/#org` }, inLanguage: 'en-US' },
+  ],
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(data)} />
