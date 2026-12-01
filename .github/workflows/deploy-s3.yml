@@ -50,3 +50,24 @@ jobs:
           aws s3 sync dist "s3://${S3_BUCKET}" --delete \
             --exclude "*" --include "*.html" --include "sitemap*.xml" --include "robots.txt" \
             --cache-control "public,max-age=0,must-revalidate"
+
+      # Also publish the same build to the Lightsail server that serves the live site.
+      # Skipped (not failed) until the three LIGHTSAIL_* secrets are added in GitHub.
+      - name: Deploy to Lightsail server
+        env:
+          LS_HOST: ${{ secrets.LIGHTSAIL_HOST }}
+          LS_USER: ${{ secrets.LIGHTSAIL_USER }}
+          LS_KEY: ${{ secrets.LIGHTSAIL_SSH_KEY }}
+          LS_PATH: ${{ vars.LIGHTSAIL_WEB_ROOT }}
+        run: |
+          if [ -z "$LS_HOST" ] || [ -z "$LS_USER" ] || [ -z "$LS_KEY" ] || [ -z "$LS_PATH" ]; then
+            echo "Lightsail secrets not set yet - skipping."; exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$LS_KEY" > ~/.ssh/ls_key && chmod 600 ~/.ssh/ls_key
+          ssh-keyscan -H "$LS_HOST" >> ~/.ssh/known_hosts
+          # sudo rsync lets the deploy user write into a root-owned web folder.
+          rsync -az --delete --rsync-path="sudo rsync" \
+            -e "ssh -i ~/.ssh/ls_key -o StrictHostKeyChecking=yes" \
+            dist/ "$LS_USER@$LS_HOST:$LS_PATH/"
+          echo "Deployed to Lightsail."
