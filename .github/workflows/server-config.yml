@@ -47,7 +47,7 @@ jobs:
           ssh-keyscan -T 15 -H "$LS_HOST" >> ~/.ssh/known_hosts
           SSH="ssh -i $HOME/.ssh/ls_key -o CertificateFile=$HOME/.ssh/ls_key-cert.pub -o StrictHostKeyChecking=yes -o ConnectTimeout=20 $LS_USER@$LS_HOST"
           if [ "$MODE" = inspect ]; then
-            $SSH 'sudo nginx -T 2>&1 | head -300; ls -la /etc/nginx/sites-enabled /etc/nginx/conf.d 2>&1'
+            $SSH 'sudo cat /etc/nginx/sites-enabled/painmanagespecialists /etc/nginx/snippets/pms-sec.conf; ls -la /etc/nginx/sites-enabled /etc/nginx/snippets /etc/nginx/conf.d'
           else
             scp -i ~/.ssh/ls_key -o CertificateFile=$HOME/.ssh/ls_key-cert.pub -o StrictHostKeyChecking=yes -r deploy "$LS_USER@$LS_HOST:/tmp/pms-deploy"
             $SSH 'sudo bash /tmp/pms-deploy/apply.sh'
