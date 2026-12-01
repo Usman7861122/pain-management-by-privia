@@ -47,7 +47,7 @@ jobs:
           ssh-keyscan -T 15 -H "$LS_HOST" >> ~/.ssh/known_hosts
           SSH="ssh -i $HOME/.ssh/ls_key -o CertificateFile=$HOME/.ssh/ls_key-cert.pub -o StrictHostKeyChecking=yes -o ConnectTimeout=20 $LS_USER@$LS_HOST"
           if [ "$MODE" = inspect ]; then
-            $SSH 'sudo cat /etc/nginx/sites-enabled/painmanagespecialists /etc/nginx/snippets/pms-sec.conf; ls -la /etc/nginx/sites-enabled /etc/nginx/snippets /etc/nginx/conf.d'
+            $SSH 'H="Host: www.painmanagespecialists.com"; for u in / /index.html /services/neuropathy /contactus /provider/stuart-hough-md /services/interventional-pain-management/ /conditions/back-pain/ /_astro/ /images/Logo.png /sitemap-index.xml /nope; do echo "== $u"; curl -sk -I -H "$H" https://127.0.0.1$u | grep -iE "^HTTP|^location|^cache-control|^permissions|^content-security" ; done'
           else
             scp -i ~/.ssh/ls_key -o CertificateFile=$HOME/.ssh/ls_key-cert.pub -o StrictHostKeyChecking=yes -r deploy "$LS_USER@$LS_HOST:/tmp/pms-deploy"
             $SSH 'sudo bash /tmp/pms-deploy/apply.sh'
