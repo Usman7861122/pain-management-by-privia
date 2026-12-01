@@ -10,7 +10,7 @@ export default defineConfig({
     '/services/kyphoplasty': '/services/vertebral-augmentation',
     '/services/mild-procedure': '/services/percutaneous-interlaminar-decompression',
     '/services/intracept-procedure': '/services/basivertebral-nerve-ablation' },
-  integrations: [react(), sitemap({ filter: (page) => !/\/(pay-now|404|services/interventional-pain-management)\/?$/.test(page) })],
+  integrations: [react(), sitemap({ filter: (page) => !/\/(pay-now|404|services\/interventional-pain-management)\/?$/.test(page) })],
   vite: {
     plugins: [tailwindcss()],
   },
