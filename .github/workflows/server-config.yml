@@ -1,0 +1,60 @@
+name: Server config (nginx)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "inspect = only print config; apply = install deploy/nginx and reload"
+        default: inspect
+        type: choice
+        options: [inspect, apply]
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-s3
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    env:
+      LS_INSTANCE: pms-web-01
+      LS_REGION: us-east-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Open SSH for this runner only
+        run: |
+          RUNNER_IP=$(curl -fsS https://checkip.amazonaws.com | tr -d '[:space:]')
+          aws lightsail open-instance-public-ports --region "$LS_REGION" --instance-name "$LS_INSTANCE" \
+            --port-info "fromPort=22,toPort=22,protocol=tcp,cidrs=${RUNNER_IP}/32"
+          sleep 10
+      - name: Run on server
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          install -m 700 -d ~/.ssh
+          aws lightsail get-instance-access-details --region "$LS_REGION" --instance-name "$LS_INSTANCE" --protocol ssh > access.json
+          jq -r .accessDetails.privateKey access.json > ~/.ssh/ls_key
+          jq -r .accessDetails.certKey access.json > ~/.ssh/ls_key-cert.pub
+          LS_HOST=$(jq -r .accessDetails.ipAddress access.json); LS_USER=$(jq -r .accessDetails.username access.json)
+          chmod 600 ~/.ssh/ls_key; rm access.json
+          ssh-keyscan -T 15 -H "$LS_HOST" >> ~/.ssh/known_hosts
+          SSH="ssh -i $HOME/.ssh/ls_key -o CertificateFile=$HOME/.ssh/ls_key-cert.pub -o StrictHostKeyChecking=yes -o ConnectTimeout=20 $LS_USER@$LS_HOST"
+          if [ "$MODE" = inspect ]; then
+            $SSH 'sudo nginx -T 2>&1 | head -300; ls -la /etc/nginx/sites-enabled /etc/nginx/conf.d 2>&1'
+          else
+            scp -i ~/.ssh/ls_key -o CertificateFile=$HOME/.ssh/ls_key-cert.pub -o StrictHostKeyChecking=yes -r deploy "$LS_USER@$LS_HOST:/tmp/pms-deploy"
+            $SSH 'sudo bash /tmp/pms-deploy/apply.sh'
+          fi
+          rm -f ~/.ssh/ls_key ~/.ssh/ls_key-cert.pub
+      - name: Close SSH again
+        if: always()
+        run: |
+          aws lightsail open-instance-public-ports --region "$LS_REGION" --instance-name "$LS_INSTANCE" \
+            --port-info "fromPort=22,toPort=22,protocol=tcp,cidrListAliases=lightsail-connect"
