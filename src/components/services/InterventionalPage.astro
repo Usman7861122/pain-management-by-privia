@@ -9,7 +9,7 @@ import CityCards from '@/components/services/CityCards.astro';
 const { city } = Astro.props as { city?: 'rockville' | 'frederick' };
 const cityName = city ? site.locations.find((l) => l.slug === city)!.city : '';
 const title = city ? `Interventional Pain Management in ${cityName}, MD.` : 'Interventional Pain Management';
-const crumbs = city ? [{ label: 'Services', href: '/services' }, { label: 'Interventional Pain Management', href: '/services/interventional-pain-management' }, { label: cityName }] : [{ label: 'Services', href: '/services' }];
+const crumbs = city ? [{ label: 'Services', href: '/services' }, { label: 'Interventional Pain Management', href: '/interventional-pain-management' }, { label: cityName }] : [{ label: 'Services', href: '/services' }];
 const nearbyHtml = city ? locationDetails[city].nearby : nearbyAreasHtml;
 const metaDesc = city ? `Interventional pain management in ${cityName}, Maryland with board certified physicians Stuart Hough, MD and Ramani Peruvemba, MD.` : 'Interventional pain management in Rockville and Frederick, Maryland with board certified physicians Stuart Hough, MD and Ramani Peruvemba, MD.';
 

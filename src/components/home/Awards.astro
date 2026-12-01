@@ -28,7 +28,7 @@ const items = awards.map((a: any) => ({ ...a, logo: logoFor(a.id) }));
             <span class="pointer-events-none absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gold-400 transition-transform duration-500 ease-[var(--ease-lux)] group-hover:scale-x-100"></span>
             <div class="flex h-24 w-full items-center justify-center">
               {a.logo ? (
-                <div class="flex h-20 w-full items-center justify-center rounded-md bg-white px-5 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)]"><img src={a.logo} alt={`${a.by} logo`} loading="lazy" class="max-h-12 w-auto max-w-full object-contain grayscale transition duration-500 group-hover:grayscale-0" /></div>
+                <div class="flex h-20 w-full items-center justify-center rounded-md bg-white px-5 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)]"><img src={a.logo} alt={`${a.by} logo`} width="240" height="48" loading="lazy" class="max-h-12 w-auto max-w-full object-contain grayscale transition duration-500 group-hover:grayscale-0" /></div>
               ) : (
                 <div class="relative grid h-24 w-24 place-items-center rounded-full border border-gold-400/70 text-gold-600 transition duration-500 group-hover:border-gold-600 group-hover:bg-cream-200/70">
                   <span class="absolute inset-1.5 rounded-full border border-dashed border-gold-400/50"></span>

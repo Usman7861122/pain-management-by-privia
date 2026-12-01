@@ -1,4 +1,5 @@
 ---
+import { serviceHref } from '@/data/serviceHref';
 import { getCollection } from 'astro:content';
 import PageLayout from '@/layouts/PageLayout.astro';
 import OfficesSection from '@/components/ui/OfficesSection.astro';
@@ -59,7 +60,7 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
             const e = get(id);
             return (
               <li data-reveal style={`--d:${(i % 4) * 70}ms`}>
-                <a href={`/services/${e.id}`} class="group flex h-full flex-col overflow-hidden rounded-md border border-charcoal-900/10 bg-cream-50 transition duration-500 ease-[var(--ease-lux)] hover:-translate-y-1.5 hover:border-gold-400 hover:bg-white hover:shadow-[0_22px_40px_-24px_rgba(95,76,0,.45)]">
+                <a href={serviceHref(e.id)} class="group flex h-full flex-col overflow-hidden rounded-md border border-charcoal-900/10 bg-cream-50 transition duration-500 ease-[var(--ease-lux)] hover:-translate-y-1.5 hover:border-gold-400 hover:bg-white hover:shadow-[0_22px_40px_-24px_rgba(95,76,0,.45)]">
                   <div class="aspect-[4/3] overflow-hidden bg-charcoal-900"><img src={img(id)} alt="" loading="lazy" width="700" height="525" class="h-full w-full object-cover transition-transform duration-[1200ms] ease-[var(--ease-lux)] group-hover:scale-[1.07]" /></div>
                   <div class="flex flex-1 flex-col p-6">
                     <h3 class="font-display text-lg font-semibold">{e.data.title}{e.data.carveOut ? ' *' : ''}</h3>

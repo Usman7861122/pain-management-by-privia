@@ -1,4 +1,5 @@
 ---
+import { serviceHref } from '@/data/serviceHref';
 import { render } from 'astro:content';
 import PageLayout from '@/layouts/PageLayout.astro';
 import CtaBand from '@/components/ui/CtaBand.astro';
@@ -28,16 +29,17 @@ const condImg = d.conditionsImage ?? pick(portrait, 1);
 const stepsImg = d.stepsImage ?? pick(portrait, 4);
 const reliefImg = d.reliefImage ?? pick(wide, 2);
 const gal = d.gallery.length >= 3 ? d.gallery : [pick(landscape, 3), pick(landscape, 5), pick(landscape, 7)];
-const heroTitle = city ? `${d.title}${d.carveOut ? ' *' : ''} in ${cityName}, MD.` : `${d.title}${d.carveOut ? ' *' : ''}`;
+const heroTitle = city ? `${entry.id === 'pain-management' ? 'Pain Management Services' : d.title}${d.carveOut ? ' *' : ''} in ${cityName}, MD.` : `${d.title}${d.carveOut ? ' *' : ''}`;
 const hl = city ? [cityName] : [];
 const nearbyHtml = cityDetail ? cityDetail.nearby : nearbyAreasHtml;
 const crumbs = city ? [{ label: 'Services', href: '/services' }, { label: d.title, href: `/services/${entry.id}` }, { label: cityName }] : undefined;
+const seoTitle = city ? (entry.id === 'pain-management' ? `Pain Care Services in ${cityName}, MD` : entry.id === 'percutaneous-interlaminar-decompression' ? `Interlaminar Decompression (mild®) in ${cityName}, MD` : undefined) : undefined;
 const metaDesc = city ? `${d.title} in ${cityName}, Maryland. ${d.summary}` : d.summary;
 const ctaTitle = `Ready to talk about ${d.title.replace(/ Procedure$/, '')}${city ? ' in ' + cityName : ''}?`;
 ---
 
 {rich ? (
-  <PageLayout title={heroTitle} crumb={d.title} crumbs={crumbs} highlight={hl} eyebrow="Service" lead={d.lead} image={d.heroImage} imageAlt={d.heroAlt} description={metaDesc} nearby={nearbyHtml}>
+  <PageLayout title={heroTitle} seoTitle={seoTitle} crumb={d.title} crumbs={crumbs} highlight={hl} eyebrow="Service" lead={d.lead} image={d.heroImage} imageAlt={d.heroAlt} description={metaDesc} nearby={nearbyHtml}>
     <section class="section overflow-hidden pb-28 lg:pb-36">
       <div class="container-x grid items-center gap-16 lg:grid-cols-12 lg:gap-20">
         <div class="lg:col-span-6" data-reveal>
@@ -280,7 +282,7 @@ const ctaTitle = `Ready to talk about ${d.title.replace(/ Procedure$/, '')}${cit
           <ul class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((r) => (
               <li data-reveal>
-                <a href={`/services/${r!.id}`} class="group block h-full overflow-hidden rounded-md border border-charcoal-900/10 bg-cream-50 transition duration-500 ease-[var(--ease-lux)] hover:-translate-y-1.5 hover:border-gold-400 hover:bg-white">
+                <a href={serviceHref(r!.id)} class="group block h-full overflow-hidden rounded-md border border-charcoal-900/10 bg-cream-50 transition duration-500 ease-[var(--ease-lux)] hover:-translate-y-1.5 hover:border-gold-400 hover:bg-white">
                   {r!.data.heroImage && <div class="aspect-[16/10] overflow-hidden bg-charcoal-900"><img src={r!.data.heroImage} alt="" loading="lazy" width="800" height="500" class="h-full w-full object-cover transition-transform duration-[1200ms] ease-[var(--ease-lux)] group-hover:scale-[1.06]" /></div>}
                   <div class="p-6">
                     <h3 class="font-display text-lg font-semibold">{r!.data.title}</h3>

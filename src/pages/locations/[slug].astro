@@ -1,4 +1,5 @@
 ---
+import { serviceHref } from '@/data/serviceHref';
 import { getCollection } from 'astro:content';
 import PageLayout from '@/layouts/PageLayout.astro';
 import ConsentEmbed from '@/components/ui/ConsentEmbed.astro';
@@ -123,7 +124,7 @@ const ld = {
             <div class="rule-gold mt-4"></div>
             <ul class="mt-5 space-y-1">
               {g.items.map((id) => (
-                <li><a href={`/services/${id}`} class="group flex min-h-11 items-center justify-between gap-3 border-b border-charcoal-900/10 text-charcoal-800 transition hover:border-gold-400 hover:text-charcoal-950"><span>{svc(id).data.title}</span><svg class="shrink-0 text-gold-600 transition-transform duration-300 group-hover:translate-x-1" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a></li>
+                <li><a href={serviceHref(id)} class="group flex min-h-11 items-center justify-between gap-3 border-b border-charcoal-900/10 text-charcoal-800 transition hover:border-gold-400 hover:text-charcoal-950"><span>{svc(id).data.title}</span><svg class="shrink-0 text-gold-600 transition-transform duration-300 group-hover:translate-x-1" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a></li>
               ))}
             </ul>
           </div>

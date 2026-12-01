@@ -25,11 +25,11 @@ if (crumbs) {
 const last = crumb ?? pageLabel[path] ?? title.replace(/\.$/, '');
 trail.push({ label: last });
 
-const origin = Astro.url.origin;
+const abs = (h: string) => new URL(h.endsWith('/') ? h : h + '/', Astro.site).href;
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
-  itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, ...(c.href ? { item: origin + c.href } : {}) })),
+  itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, ...(c.href ? { item: abs(c.href) } : {}) })),
 };
 ---
 

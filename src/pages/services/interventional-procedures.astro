@@ -1,4 +1,5 @@
 ---
+import { serviceHref } from '@/data/serviceHref';
 import { getCollection } from 'astro:content';
 import PageLayout from '@/layouts/PageLayout.astro';
 import OfficesSection from '@/components/ui/OfficesSection.astro';
@@ -51,7 +52,7 @@ const overview = byId('interventional-pain-management');
             const e = byId(id);
             return (
               <li data-reveal style={`--d:${i * 90}ms`}>
-                <a href={`/services/${e.id}`} class="group block h-full overflow-hidden rounded-md border border-charcoal-900/10 bg-cream-50 transition duration-500 ease-[var(--ease-lux)] hover:-translate-y-1.5 hover:border-gold-400 hover:bg-white hover:shadow-[0_22px_40px_-24px_rgba(95,76,0,.45)]">
+                <a href={serviceHref(e.id)} class="group block h-full overflow-hidden rounded-md border border-charcoal-900/10 bg-cream-50 transition duration-500 ease-[var(--ease-lux)] hover:-translate-y-1.5 hover:border-gold-400 hover:bg-white hover:shadow-[0_22px_40px_-24px_rgba(95,76,0,.45)]">
                   <div class="aspect-[16/10] overflow-hidden bg-charcoal-900">
                     <img src={e.data.heroImage} alt="" loading="lazy" width="800" height="500" class="h-full w-full object-cover transition-transform duration-[1200ms] ease-[var(--ease-lux)] group-hover:scale-[1.06]" />
                   </div>

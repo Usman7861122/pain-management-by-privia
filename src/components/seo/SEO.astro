@@ -6,12 +6,21 @@ const { title, seoTitle, description: rawDesc = site.description, image, noindex
 // Page headings end with a period for design. Search results should not.
 const clean = (seoTitle ?? title).replace(/[.\s]+$/, '');
 const suffix = site.name;
-const full = clean.includes(suffix) ? clean : (clean.length + suffix.length + 3 <= 62 ? `${clean} | ${suffix}` : clean);
+const full = clean.includes(suffix) ? clean : (clean.length + suffix.length + 3 <= 60 ? `${clean} | ${suffix}` : clean);
 
-// Keep descriptions in the 70-160 character range.
-const tail = ' Pain Management Specialists in Rockville and Frederick, MD.';
+// Descriptions: 110 to 160 characters. Short ones get a plain, useful ending (city page or both offices).
+const phone = site.phone.display;
+const cityMatch = Astro.url.pathname.match(/\/(rockville|frederick)\/?$/);
+const cityName = cityMatch ? cityMatch[1][0].toUpperCase() + cityMatch[1].slice(1) : '';
 let description = rawDesc.trim();
-if (description.length < 70) description = `${description}${tail}`.slice(0, 160);
+if (description.length < 110) {
+  const endings = cityMatch
+    ? [` Visit our ${cityName} office or call ${phone}.`, ` Call ${phone}.`]
+    : [` Offices in Rockville and Frederick, MD. Call ${phone}.`, ` Call ${phone} to book an appointment.`, ` Offices in Rockville and Frederick, MD.`];
+  const fit = endings.find((e) => description.length + e.length >= 110 && description.length + e.length <= 160);
+  description = fit ? description + fit : description + endings[0];
+}
+if (description.length > 160) description = description.slice(0, 157).replace(/\s+\S*$/, '') + '...';
 
 // Two URLs show the same Interventional Pain Management page. Point both at one address.
 const canonicalOverrides: Record<string, string> = { '/services/interventional-pain-management/': '/interventional-pain-management/' };
